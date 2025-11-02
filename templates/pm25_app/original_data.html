@@ -1,0 +1,87 @@
+{% extends 'pm25_app/base.html' %}
+
+<!-- 页面标题 -->
+{% block title %}原始数据表 - 武汉PM2.5分析平台{% endblock %}
+{% block page_title %}原始数据查询与展示{% endblock %}
+
+<!-- 页面具体内容 -->
+{% block content %}
+    <!-- 1. 筛选控件区域 -->
+    <div class="filter-bar">
+        <form method="get" action="{% url 'original_data' %}">
+            <div class="filter-item">
+                <label for="region">地区：</label>
+                <select name="region" id="region">
+                    <option value="武汉市" {% if request.GET.region == '武汉市' %}selected{% endif %}>武汉市</option>
+                    <!-- 若有其他地区，可在此添加<option>标签 -->
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="area_type">区域类型：</label>
+                <select name="area_type" id="area_type">
+                    <option value="" {% if not request.GET.area_type %}selected{% endif %}>全部</option>
+                    <option value="全市" {% if request.GET.area_type == '全市' %}selected{% endif %}>全市</option>
+                    <option value="中心城区" {% if request.GET.area_type == '中心城区' %}selected{% endif %}>中心城区</option>
+                    <option value="远城区" {% if request.GET.area_type == '远城区' %}selected{% endif %}>远城区</option>
+                    <option value="开发区" {% if request.GET.area_type == '开发区' %}selected{% endif %}>开发区</option>
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="start_date">开始日期：</label>
+                <input type="date" name="start_date" id="start_date" value="{{ request.GET.start_date }}" max="{{ today|date:'Y-m-d' }}">
+            </div>
+
+            <div class="filter-item">
+                <label for="end_date">结束日期：</label>
+                <input type="date" name="end_date" id="end_date" value="{{ request.GET.end_date }}" max="{{ today|date:'Y-m-d' }}">
+            </div>
+
+            <button type="submit">搜索数据</button>
+        </form>
+    </div>
+
+    <!-- 2. 数据表格区域 -->
+    <div class="content-title">原始数据列表（共 {{ original_data|length }} 条记录）</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>地区</th>
+                <th>区域类型</th>
+                <th>日期</th>
+                <th>PM25浓度（μg/m）</th>
+                <th>AQI指数</th>
+                <th>空气质量等级</th>
+                <th>首要污染物</th>
+                <th>温度（）</th>
+                <th>湿度（%）</th>
+                <th>风速（m/s）</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- 后端筛选后的原始数据，循环渲染 -->
+            {% if original_data %}
+                {% for data in original_data %}
+                    <tr>
+                        <td>{{ data.region }}</td>
+                        <td>{{ data.area_type }}</td>
+                        <td>{{ data.date|date:'Y-m-d' }}</td>
+                        <td>{{ data.pm25|floatformat:1 }}</td>
+                        <td>{{ data.aqi|floatformat:0 }}</td>
+                        <td>{{ data.quality_level }}</td>
+                        <td>{{ data.primary_pollutant|default:"无" }}</td>
+                        <td>{{ data.temperature|floatformat:1 }}</td>
+                        <td>{{ data.humidity|floatformat:1 }}</td>
+                        <td>{{ data.wind_speed|floatformat:1 }}</td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <!-- 无数据时显示 -->
+                <tr>
+                    <td colspan="10" style="text-align: center; color: #999;">未查询到符合条件的数据，请调整筛选条件后重试</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>PM25时间趋势 - {{ region }}</title>
+    <!-- 引入ECharts -->
+    <script src="https://cdn.tencent.com/iot-cloud/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        .chart-container {
+            width: 1000px;
+            height: 600px;
+            margin: 50px auto;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center;">{{ region }} PM25月均浓度趋势</h1>
+    <div class="chart-container" id="trendChart"></div>
+
+    <script>
+        // 初始化图表
+        var chartDom = document.getElementById('trendChart');
+        var myChart = echarts.init(chartDom);
+        
+        // 从Django视图接收数据（Python列表会自动转为JS数组）
+        var xAxisData = {{ x_axis|safe }};  // 年月
+        var yAxisData = {{ y_axis|safe }};  // PM25均值
+        
+        // 配置图表
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} μg/m'  // 显示年月和PM25值
+            },
+            xAxis: {
+                type: 'category',
+                data: xAxisData,
+                axisLabel: {
+                    rotate: 45,  // 年月文字旋转45度，避免重叠
+                    interval: 2  // 每隔2个显示一个，避免拥挤
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'PM2.5浓度（μg/m）',
+                min: 0  // y轴从0开始
+            },
+            series: [{
+                data: yAxisData,
+                type: 'line',
+                smooth: true,  // 平滑曲线
+                lineStyle: {width: 3},  // 线宽
+                markPoint: {  // 标记最大值和最小值
+                    data: [
+                        {type: 'max', name: '最大值'},
+                        {type: 'min', name: '最小值'}
+                    ]
+                }
+            }]
+        };
+        
+        // 渲染图表
+        myChart.setOption(option);
+    </script>
+</body>
+</html>

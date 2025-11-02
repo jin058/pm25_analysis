@@ -1,0 +1,142 @@
+{% extends 'pm25_app/base.html' %}
+
+<!-- 页面标题 -->
+{% block title %}PM25时间趋势 - 武汉PM2.5分析平台{% endblock %}
+{% block page_title %}PM25浓度时间趋势分析（按年/月统计）{% endblock %}
+
+<!-- 页面具体内容 -->
+{% block content %}
+    <!-- 1. 筛选控件区域 -->
+    <div class="filter-bar">
+        <form method="get" action="{% url 'pm25_time_trend' %}">
+            <div class="filter-item">
+                <label for="region">地区：</label>
+                <select name="region" id="region" onchange="this.form.submit()">
+                    <option value="武汉市" {% if request.GET.region == '武汉市' %}selected{% endif %}>武汉市</option>
+                    <!-- 若有其他地区，可在此添加<option>标签 -->
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="area_type">区域类型：</label>
+                <select name="area_type" id="area_type" onchange="this.form.submit()">
+                    <option value="全市" {% if request.GET.area_type == '全市' or not request.GET.area_type %}selected{% endif %}>全市</option>
+                    <option value="中心城区" {% if request.GET.area_type == '中心城区' %}selected{% endif %}>中心城区</option>
+                    <option value="远城区" {% if request.GET.area_type == '远城区' %}selected{% endif %}>远城区</option>
+                    <option value="开发区" {% if request.GET.area_type == '开发区' %}selected{% endif %}>开发区</option>
+                </select>
+            </div>
+
+            <div class="filter-item">
+                <label for="time_type">统计维度：</label>
+                <select name="time_type" id="time_type" onchange="this.form.submit()">
+                    <option value="month" {% if request.GET.time_type == 'month' or not request.GET.time_type %}selected{% endif %}>按月统计</option>
+                    <option value="year" {% if request.GET.time_type == 'year' %}selected{% endif %}>按年统计</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- 2. 图表展示区域 -->
+    <div class="content-title">PM25平均浓度时间趋势图</div>
+    <div class="chart-container" id="pm25TimeTrendChart"></div>
+
+    <!-- 3. 相关性文字说明（后端计算后传递correlation参数） -->
+    {% if correlation %}
+        <div class="correlation-note">
+            从所选数据来看，PM2.5与{{ correlation.factor }}因素呈{{ correlation.trend }}相关关系。
+        </div>
+    {% endif %}
+
+    <!-- 4. ECharts初始化脚本 -->
+    <script type="text/javascript">
+        // 初始化图表实例
+        var myChart = echarts.init(document.getElementById('pm25TimeTrendChart'));
+
+        // 从后端传递的图表数据（需在Django视图中定义xAxisData和avgPm25Data）
+        var xAxisData = {{ xAxisData|safe }}; // 时间维度数据（如["2018-01", "2018-02"]）
+                var avgPm25Data = {{ avgPm25Data|safe }}; // PM2.5平均浓度数据（如[92.0, 85.5]）
+
+        // 图表配置项
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}<br/>PM25平均浓度：{c} μg/m'
+            },
+            legend: {
+                data: ['平均PM25浓度'],
+                left: 'center'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '15%', // 预留底部空间放旋转后的x轴标签
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: xAxisData,
+                axisLabel: {
+                    rotate: 45,  // 年月标签旋转45度，避免重叠
+                    interval: 1, // 每隔1个标签显示（避免拥挤）
+                    fontSize: 12
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: '#ddd'
+                    }
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'PM25浓度（μg/m）',
+                min: 0, // 浓度最低为0，禁用负轴
+                nameTextStyle: {
+                    fontSize: 12,
+                    color: '#666'
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: '#ddd'
+                    }
+                },
+                splitLine: {
+                    lineStyle: {
+                        color: '#f5f5f5'
+                    }
+                }
+            },
+            series: [
+                {
+                    name: '平均PM25浓度',
+                    type: 'line',
+                    data: avgPm25Data,
+                    symbol: 'circle', // 标记点为圆形
+                    symbolSize: 6, // 标记点大小
+                    lineStyle: {
+                        width: 2,
+                        color: '#3498db'
+                    },
+                    itemStyle: {
+                        color: '#3498db'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            color: '#2980b9',
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }
+                    }
+                }
+            ]
+        };
+
+        // 将配置项应用到图表
+        myChart.setOption(option);
+
+        // 窗口大小变化时，自适应调整图表
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    </script>
+{% endblock %}

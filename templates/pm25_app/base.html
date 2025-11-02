@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}武汉PM2.5与气象因素关联分析{% endblock %}</title>
+    <!-- 引入ECharts（用于后续图表） -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- 引入自定义CSS（后续创建） -->
+    <link rel="stylesheet" href="/static/pm25_app/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. 左侧栏标签 -->
+        <div class="sidebar">
+            <h3>功能菜单</h3>
+            <ul>
+                <li><a href="{% url 'original_data' %}" {% if request.path == '/original-data/' %}class="active"{% endif %}>原始数据表</a></li>
+                <li><a href="{% url 'pm25_time_trend' %}" {% if request.path == '/pm25-time-trend/' %}class="active"{% endif %}>PM25时间趋势</a></li>
+                <li><a href="#" class="pending">多污染物关联（待开发）</a></li>
+                <li><a href="#" class="pending">区域时间对比（待开发）</a></li>
+                <li><a href="#" class="pending">PM25气象关联（待开发）</a></li>
+            </ul>
+        </div>
+
+        <!-- 2. 主内容区域（含顶部导航） -->
+        <div class="main-content">
+            <!-- 顶部导航 -->
+            <div class="top-nav">
+                <h2>{% block page_title %}武汉PM2.5与气象因素关联分析平台{% endblock %}</h2>
+            </div>
+
+            <!-- 页面具体内容（子页面扩展） -->
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
